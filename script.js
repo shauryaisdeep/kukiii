@@ -1,0 +1,114 @@
+$(function(){
+
+  const bgMusic = new Audio('https://www.bensound.com/bensound-music/bensound-sunny.mp3');
+  bgMusic.loop = true;
+  bgMusic.volume = 0.4;
+
+  $('.play').on('click', function(){
+    bgMusic.play();
+  });
+
+  function set(key, value) { localStorage.setItem(key, value); }
+  function get(key)        { return localStorage.getItem(key); }
+  function increase(el)    { set(el, parseInt(get(el)) + 1); }
+  function decrease(el)    { set(el, parseInt(get(el)) - 1); }
+
+  function shuffle(array) {
+    var currentIndex = array.length, temporaryValue, randomIndex;
+    while (0 !== currentIndex) {
+      randomIndex = Math.floor(Math.random() * currentIndex);
+      currentIndex -= 1;
+      temporaryValue = array[currentIndex];
+      array[currentIndex] = array[randomIndex];
+      array[randomIndex] = temporaryValue;
+    }
+    return array;
+  }
+
+  function startScreen(text){
+    $('#g').removeAttr('class').empty();
+    $('.logo').fadeIn(250);
+
+    $('.c1').text(text.substring(0,1));
+    $('.c2').text(text.substring(1,2));
+    $('.c3').text(text.substring(2,3));
+    $('.c4').text(text.substring(3,4));
+
+    if(text == 'nice'){
+      alert("Lets fill that missing white tile in our future love , thank you for winning my heart");
+    }
+  }
+
+  $('.logo .card:not(".twist")').on('click', function(e){
+    $(this).toggleClass('active').siblings().not('.twist').removeClass('active');
+    if($(e.target).is('.playnow')){
+      $('.logo .card').last().addClass('active');
+    }
+  });
+
+  $('.play').on('click', function(){
+
+    $('.info').fadeOut();
+    var level = $(this).data('level');
+    var timer = 1000 * level * 6;
+
+    $('.logo').fadeOut(250, function(){
+
+      var startGame = $.now();
+      var obj = [];
+
+      for(i=0;i<level;i++){ obj.push(i); }
+
+      var shu = shuffle($.merge(obj,obj));
+      var cardSize = 100/Math.sqrt(shu.length);
+
+      for(i=0;i<shu.length;i++){
+        var code = shu[i];
+
+        $('<div class="card" style="width:'+cardSize+'%;height:'+cardSize+'%;">'+
+          '<div class="flipper">'+
+            '<div class="f"></div>'+
+            '<div class="b" data-id="'+code+'">'+
+              '<img src="images/'+code+'.jpg">'+
+            '</div>'+
+          '</div>'+
+        '</div>').appendTo('#g');
+      }
+
+      $('#g .card').on('mousedown', function(){
+
+        var data = $(this).addClass('active').find('.b').attr('data-id');
+
+        if($('#g').find('.card.active').length > 1){
+
+          setTimeout(function(){
+
+            var thisCard = $('#g .active .b[data-id="'+data+'"]');
+
+            if(thisCard.length > 1){
+              thisCard.parents('.card').toggleClass('active card found').empty();
+
+              if(!$('#g .card').length){
+                startScreen('nice');
+              }
+            }
+            else{
+              $('#g .card.active').removeClass('active');
+            }
+
+          }, 401);
+        }
+      });
+
+      $('<i class="timer"></i>')
+        .prependTo('#g')
+        .css({'animation':'timer '+timer+'ms linear'})
+        .one('animationend', function(){
+          startScreen('fail');
+        });
+
+    });
+
+  });
+
+});
